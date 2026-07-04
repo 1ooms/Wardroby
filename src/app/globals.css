@@ -8,10 +8,10 @@
   --wardrobe-surface: #FFFFFF;
   --wardrobe-primary: #4A3F35;
   --wardrobe-primary-hover: #3a3129;
-  --wardrobe-secondary: #8C7A6B;
-  --wardrobe-accent: #D4C9C1;
+  --wardrobe-secondary: #966F4A;
+  --wardrobe-accent: #D2A878;
   --wardrobe-text: #2C241E;
-  --wardrobe-muted: #A99F96;
+  --wardrobe-muted: #C1A68D;
 }
 
 @theme inline {

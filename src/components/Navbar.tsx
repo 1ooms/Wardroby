@@ -7,12 +7,20 @@ import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
 export default function Navbar() {
-  const { user, loading, logout } = useAuth();
+  const { user, displayUser, loading, logout } = useAuth();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [loginUrl, setLoginUrl] = useState("/login");
 
   useEffect(() => {
     setMounted(true);
+    const hostname = window.location.hostname;
+    const port = window.location.port ? `:${window.location.port}` : '';
+    const protocol = window.location.protocol;
+    
+    if (!hostname.startsWith('app.')) {
+      setLoginUrl(`${protocol}//app.${hostname}${port}/login`);
+    }
   }, []);
 
   return (
@@ -41,20 +49,20 @@ export default function Navbar() {
               </button>
             )}
 
-            {loading ? (
+            {loading && !displayUser ? (
               <div className="w-8 h-8 rounded-full border-2 border-wardrobe-muted/20 border-t-wardrobe-primary animate-spin"></div>
-            ) : user ? (
+            ) : displayUser ? (
               <div className="flex items-center space-x-4">
                 <div className="flex items-center space-x-2">
-                  {user.photoURL ? (
-                    <img src={user.photoURL} alt="Profile" className="w-8 h-8 rounded-full border border-wardrobe-muted/50" />
+                  {displayUser.photoURL ? (
+                    <img src={displayUser.photoURL} alt="Profile" className="w-8 h-8 rounded-full border border-wardrobe-muted/50" />
                   ) : (
                     <div className="w-8 h-8 rounded-full bg-wardrobe-primary text-white flex items-center justify-center text-sm font-bold">
-                      {user.displayName ? user.displayName.charAt(0).toUpperCase() : user.email?.charAt(0).toUpperCase()}
+                      {displayUser.displayName ? displayUser.displayName.charAt(0).toUpperCase() : displayUser.email?.charAt(0).toUpperCase()}
                     </div>
                   )}
                   <span className="text-sm font-medium text-wardrobe-primary hidden sm:block">
-                    {user.displayName || user.email?.split('@')[0]}
+                    {displayUser.displayName || displayUser.email?.split('@')[0]}
                   </span>
                 </div>
                 <button 
@@ -66,10 +74,10 @@ export default function Navbar() {
                 </button>
               </div>
             ) : (
-              <Link href="/login" className="flex items-center space-x-2 p-2 text-wardrobe-secondary hover:text-wardrobe-primary hover:bg-wardrobe-muted/10 transition-colors rounded-md">
+              <a href={loginUrl} className="flex items-center space-x-2 p-2 text-wardrobe-secondary hover:text-wardrobe-primary hover:bg-wardrobe-muted/10 transition-colors rounded-md">
                 <User size={20} />
                 <span className="font-medium hidden sm:block">Login</span>
-              </Link>
+              </a>
             )}
             <button className="p-2 text-wardrobe-secondary hover:text-wardrobe-primary hover:bg-wardrobe-muted/10 transition-colors sm:hidden rounded-md">
               <Menu size={20} />

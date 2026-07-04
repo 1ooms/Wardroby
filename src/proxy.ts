@@ -6,8 +6,21 @@ export function proxy(req: NextRequest) {
   const hostname = req.headers.get('host');
   
   if (hostname?.startsWith('app.')) {
+    if (url.pathname === '/login' || url.pathname === '/signup') {
+      return NextResponse.next();
+    }
+    if (url.pathname === '/') {
+      url.pathname = '/dashboard';
+      return NextResponse.redirect(url);
+    }
     url.pathname = `/app_subdomain${url.pathname}`;
     return NextResponse.rewrite(url);
+  } else if (hostname) {
+    if (url.pathname === '/login' || url.pathname === '/signup') {
+      const protocol = req.headers.get('x-forwarded-proto') || 'http';
+      url.href = `${protocol}://app.${hostname}${url.pathname}`;
+      return NextResponse.redirect(url);
+    }
   }
 }
 

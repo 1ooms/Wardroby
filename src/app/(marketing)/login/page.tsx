@@ -3,15 +3,9 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { 
-  sendSignInLinkToEmail, 
-  isSignInWithEmailLink, 
-  signInWithEmailLink,
-  GoogleAuthProvider,
-  signInWithPopup,
-  updateProfile
-} from "firebase/auth";
+import { GoogleAuthProvider, signInWithPopup, updateProfile, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { useAuth } from "@/context/AuthContext";
 import { Shirt, Mail, CheckCircle2, AlertCircle } from "lucide-react";
 
 export default function LoginPage() {
@@ -21,6 +15,21 @@ export default function LoginPage() {
   const [errorMessage, setErrorMessage] = useState("");
   
   const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      const hostname = window.location.hostname;
+      const port = window.location.port ? `:${window.location.port}` : '';
+      const protocol = window.location.protocol;
+      
+      if (!hostname.startsWith('app.')) {
+        window.location.href = `${protocol}//app.${hostname}${port}/dashboard`;
+      } else {
+        router.push('/dashboard');
+      }
+    }
+  }, [user, authLoading, router]);
 
   useEffect(() => {
     // Check if user is returning from magic link
@@ -48,7 +57,7 @@ export default function LoginPage() {
             
             setStatus("success");
             setTimeout(() => {
-              router.push("/");
+              router.push("/dashboard");
             }, 1500);
           } catch (error: any) {
             console.error("Error signing in with email link", error);
@@ -107,7 +116,7 @@ export default function LoginPage() {
       // Google automatically pulls the profile name
       setStatus("success");
       setTimeout(() => {
-        router.push("/");
+        router.push("/dashboard");
       }, 1000);
     } catch (error: any) {
       console.error("Error signing in with Google", error);
@@ -151,7 +160,9 @@ export default function LoginPage() {
             <Shirt size={32} />
           </div>
           <h1 className="text-3xl font-bold text-wardrobe-primary">Sign in to Wardroby</h1>
-          <p className="text-wardrobe-secondary">Enter your email to log in</p>
+          {status !== "sent" && (
+            <p className="text-wardrobe-secondary">Enter your email to log in</p>
+          )}
         </div>
 
         {status === "error" && (
